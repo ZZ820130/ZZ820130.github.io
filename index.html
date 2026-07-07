@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI时代青年学习力测评系统 - 登录</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <div class="login-header">
+            <h1>AI时代青年学习力</h1>
+            <h2>与认知负荷测评工具</h2>
+            <p class="subtitle">标准化自评问卷系统</p>
+        </div>
+        
+        <div class="login-tabs">
+            <button class="tab-btn active" data-tab="user">用户登录</button>
+            <button class="tab-btn" data-tab="admin">管理员登录</button>
+        </div>
+
+        <!-- 用户登录表单 -->
+        <div class="login-form active" id="user-form">
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" id="user-username" placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="user-password" placeholder="请输入密码">
+            </div>
+            <button class="btn-primary" onclick="userLogin()">登 录</button>
+            <p class="register-tip">还没有账号？<a href="javascript:void(0)" onclick="showRegister()">立即注册</a></p>
+        </div>
+
+        <!-- 管理员登录表单 -->
+        <div class="login-form" id="admin-form">
+            <div class="form-group">
+                <label>管理员账号</label>
+                <input type="text" id="admin-username" placeholder="请输入管理员账号">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="admin-password" placeholder="请输入密码">
+            </div>
+            <button class="btn-primary" onclick="adminLogin()">管理员登录</button>
+            <p class="tip-text">VERSION 1</p>
+        </div>
+
+        <!-- 注册表单 -->
+        <div class="login-form" id="register-form">
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" id="reg-username" placeholder="请设置用户名">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="reg-password" placeholder="请设置密码">
+            </div>
+            <div class="form-group">
+                <label>确认密码</label>
+                <input type="password" id="reg-password2" placeholder="请再次输入密码">
+            </div>
+            <button class="btn-primary" onclick="registerUser()">注 册</button>
+            <p class="register-tip">已有账号？<a href="javascript:void(0)" onclick="showUserLogin()">返回登录</a></p>
+        </div>
+
+        <div id="login-msg" class="msg-box"></div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script>
+        // 切换登录类型标签
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.login-form').forEach(f => f.classList.remove('active'));
+                document.getElementById(this.dataset.tab + '-form').classList.add('active');
+                hideMsg();
+            });
+        });
+
+        function showRegister() {
+            document.querySelectorAll('.login-form').forEach(f => f.classList.remove('active'));
+            document.getElementById('register-form').classList.add('active');
+            hideMsg();
+        }
+
+        function showUserLogin() {
+            document.querySelectorAll('.login-form').forEach(f => f.classList.remove('active'));
+            document.getElementById('user-form').classList.add('active');
+            hideMsg();
+        }
+
+        function showMsg(text, type) {
+            const msg = document.getElementById('login-msg');
+            msg.textContent = text;
+            msg.className = 'msg-box ' + type;
+        }
+
+        function hideMsg() {
+            document.getElementById('login-msg').className = 'msg-box';
+        }
+
+        // 用户登录
+        function userLogin() {
+            const username = document.getElementById('user-username').value.trim();
+            const password = document.getElementById('user-password').value;
+            
+            if (!username || !password) {
+                showMsg('请填写用户名和密码', 'error');
+                return;
+            }
+
+            const users = getUsers();
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                setCurrentUser(user);
+                window.location.href = 'user.html';
+            } else {
+                showMsg('用户名或密码错误', 'error');
+            }
+        }
+
+        // 管理员登录
+        function adminLogin() {
+            const username = document.getElementById('admin-username').value.trim();
+            const password = document.getElementById('admin-password').value;
+            
+            if (!username || !password) {
+                showMsg('请输入管理员账号和密码', 'error');
+                return;
+            }
+
+            const admins = getAdmins();
+            const admin = admins.find(a => a.username === username && a.password === password);
+            
+            if (admin) {
+                setCurrentAdmin(admin);
+                window.location.href = 'admin.html';
+            } else {
+                showMsg('管理员账号或密码错误', 'error');
+            }
+        }
+
+        // 用户注册
+        function registerUser() {
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const password2 = document.getElementById('reg-password2').value;
+            
+            if (!username || !password) {
+                showMsg('请填写完整信息', 'error');
+                return;
+            }
+            if (password !== password2) {
+                showMsg('两次密码输入不一致', 'error');
+                return;
+            }
+            if (password.length < 6) {
+                showMsg('密码长度不能少于6位', 'error');
+                return;
+            }
+
+            const users = getUsers();
+            if (users.find(u => u.username === username)) {
+                showMsg('该用户名已被注册', 'error');
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                username: username,
+                password: password,
+                registerTime: new Date().toLocaleString(),
+                completed: false
+            };
+            users.push(newUser);
+            saveUsers(users);
+            showMsg('注册成功，请登录', 'success');
+            setTimeout(showUserLogin, 1000);
+        }
+
+        // 初始化默认数据
+        initDefaultData();
+    </script>
+</body>
+</html>

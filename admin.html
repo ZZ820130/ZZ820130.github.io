@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统管理后台</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="top-nav admin-nav">
+        <div class="nav-container">
+            <div class="nav-title">📊 测评系统管理后台</div>
+            <div class="nav-user">
+                <span>管理员：<span id="admin-name">admin</span></span>
+                <button class="btn-logout" onclick="logout()">退出登录</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="admin-layout">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-menu">
+                <div class="menu-item active" data-menu="questions" onclick="switchMenu('questions')">
+                    <span class="menu-icon">📝</span>
+                    <span>题目管理</span>
+                </div>
+                <div class="menu-item" data-menu="dimensions" onclick="switchMenu('dimensions')">
+                    <span class="menu-icon">📂</span>
+                    <span>维度管理</span>
+                </div>
+                <div class="menu-item" data-menu="users" onclick="switchMenu('users')">
+                    <span class="menu-icon">👥</span>
+                    <span>用户管理</span>
+                </div>
+                <div class="menu-item" data-menu="admins" onclick="switchMenu('admins')">
+                    <span class="menu-icon">🔐</span>
+                    <span>管理员账号</span>
+                </div>
+                <div class="menu-item" data-menu="statistics" onclick="switchMenu('statistics')">
+                    <span class="menu-icon">📈</span>
+                    <span>数据统计</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="admin-content">
+            <!-- 题目管理 -->
+            <div class="panel active" id="panel-questions">
+                <div class="panel-header">
+                    <h2>题目管理</h2>
+                    <div class="panel-actions">
+                        <select id="filter-dimension" onchange="filterQuestions()">
+                            <option value="">全部维度</option>
+                        </select>
+                        <button class="btn-primary" onclick="showAddQuestionModal()">+ 添加题目</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th width="60">ID</th>
+                                <th width="120">所属维度</th>
+                                <th>题目内容</th>
+                                <th width="80">计分方向</th>
+                                <th width="120">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="questions-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 维度管理 -->
+            <div class="panel" id="panel-dimensions">
+                <div class="panel-header">
+                    <h2>维度管理</h2>
+                    <button class="btn-primary" onclick="showAddDimensionModal()">+ 添加维度</button>
+                </div>
+                <div class="dimension-grid" id="dimension-grid"></div>
+            </div>
+
+            <!-- 用户管理 -->
+            <div class="panel" id="panel-users">
+                <div class="panel-header">
+                    <h2>用户管理</h2>
+                    <div class="panel-actions">
+                        <input type="text" id="search-user" placeholder="搜索用户名..." oninput="searchUsers()">
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th width="60">ID</th>
+                                <th width="120">用户名</th>
+                                <th width="180">注册时间</th>
+                                <th width="100">答题状态</th>
+                                <th width="100">综合得分</th>
+                                <th width="120">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 管理员账号 -->
+            <div class="panel" id="panel-admins">
+                <div class="panel-header">
+                    <h2>管理员账号管理</h2>
+                    <button class="btn-primary" onclick="showAddAdminModal()">+ 添加管理员</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th width="60">ID</th>
+                                <th width="150">账号</th>
+                                <th width="180">创建时间</th>
+                                <th width="120">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admins-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 数据统计 -->
+            <div class="panel" id="panel-statistics">
+                <div class="panel-header">
+                    <h2>数据统计概览</h2>
+                </div>
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-number" id="stat-total-users">0</div>
+                        <div class="stat-label">注册用户总数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="stat-completed">0</div>
+                        <div class="stat-label">已完成问卷</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="stat-questions">0</div>
+                        <div class="stat-label">题目总数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="stat-avg-score">0</div>
+                        <div class="stat-label">平均综合得分</div>
+                    </div>
+                </div>
+                <div class="stats-chart-area">
+                    <h3>各维度平均分分布</h3>
+                    <div class="bar-chart" id="dimension-chart"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 添加/编辑题目弹窗 -->
+    <div id="question-modal" class="modal" style="display:none;">
+        <div class="modal-content modal-large">
+            <h3 id="question-modal-title">添加题目</h3>
+            <input type="hidden" id="edit-question-id">
+            <div class="form-group">
+                <label>所属维度</label>
+                <select id="question-dimension"></select>
+            </div>
+            <div class="form-group">
+                <label>题目内容</label>
+                <textarea id="question-text" rows="3" placeholder="请输入题目内容"></textarea>
+            </div>
+            <div class="form-group">
+                <label>计分方向</label>
+                <select id="question-direction">
+                    <option value="forward">正向计分（选5得分高）</option>
+                    <option value="reverse">反向计分（选1得分高）</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeQuestionModal()">取消</button>
+                <button class="btn-primary" onclick="saveQuestion()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加维度弹窗 -->
+    <div id="dimension-modal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <h3 id="dimension-modal-title">添加维度</h3>
+            <input type="hidden" id="edit-dimension-id">
+            <div class="form-group">
+                <label>维度名称</label>
+                <input type="text" id="dimension-name" placeholder="如：学习动机">
+            </div>
+            <div class="form-group">
+                <label>维度描述</label>
+                <textarea id="dimension-desc" rows="2" placeholder="维度说明"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeDimensionModal()">取消</button>
+                <button class="btn-primary" onclick="saveDimension()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加管理员弹窗 -->
+    <div id="admin-modal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <h3>添加管理员</h3>
+            <div class="form-group">
+                <label>账号</label>
+                <input type="text" id="new-admin-username" placeholder="请输入管理员账号">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="new-admin-password" placeholder="请设置密码（至少6位）">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeAdminModal()">取消</button>
+                <button class="btn-primary" onclick="saveAdmin()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 查看用户详情弹窗 -->
+    <div id="user-detail-modal" class="modal" style="display:none;">
+        <div class="modal-content modal-large">
+            <h3>用户答题详情</h3>
+            <div id="user-detail-content"></div>
+            <div class="modal-actions">
+                <button class="btn-primary" onclick="closeUserDetailModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通用确认弹窗 -->
+    <div id="confirm-modal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <h3>确认操作</h3>
+            <p id="confirm-msg">确定要执行此操作吗？</p>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeConfirmModal()">取消</button>
+                <button class="btn-danger" id="confirm-btn" onclick="executeConfirm()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

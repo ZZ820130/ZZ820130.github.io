@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>标准化自评问卷 - 用户端</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="nav-container">
+            <div class="nav-title">AI时代青年学习力测评系统</div>
+            <div class="nav-user">
+                <span id="welcome-text">欢迎您</span>
+                <button class="btn-logout" onclick="logout()">退出登录</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- 问卷主区域 -->
+        <div id="survey-section" class="survey-container">
+            <div class="survey-header">
+                <h2>标准化自评问卷</h2>
+                <p class="survey-desc">本问卷旨在评估您在AI时代的学习力水平与认知负荷状况，请根据实际情况如实作答。答案无对错之分，所有数据严格保密。</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                    <span class="progress-text" id="progress-text">0%</span>
+                </div>
+            </div>
+
+            <!-- 维度标签导航 -->
+            <div class="dimension-tabs" id="dimension-tabs"></div>
+
+            <!-- 题目区域 -->
+            <div class="questions-area" id="questions-area"></div>
+
+            <!-- 人口学信息 -->
+            <div class="demographics-section" id="demographics-section">
+                <h3>基本信息</h3>
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label>性别</label>
+                        <select id="demo-gender">
+                            <option value="">请选择</option>
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                    <div class="form-group half">
+                        <label>年龄</label>
+                        <input type="number" id="demo-age" min="18" max="35" placeholder="18-35岁">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label>所在行业</label>
+                        <select id="demo-industry">
+                            <option value="">请选择</option>
+                            <option value="互联网">互联网/IT</option>
+                            <option value="制造业">制造业</option>
+                            <option value="服务业">服务业</option>
+                            <option value="金融">金融</option>
+                            <option value="教育">教育</option>
+                            <option value="医疗">医疗健康</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group half">
+                        <label>工作年限</label>
+                        <select id="demo-years">
+                            <option value="">请选择</option>
+                            <option value="1年以内">1年以内</option>
+                            <option value="1-3年">1-3年</option>
+                            <option value="3-5年">3-5年</option>
+                            <option value="5-10年">5-10年</option>
+                            <option value="10年以上">10年以上</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>AI工具使用频率（每周使用天数）</label>
+                    <select id="demo-ai-freq">
+                        <option value="">请选择</option>
+                        <option value="几乎不用">几乎不用</option>
+                        <option value="1-2天">1-2天</option>
+                        <option value="3-4天">3-4天</option>
+                        <option value="5天以上">5天以上</option>
+                        <option value="每天">每天使用</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="submit-area">
+                <button class="btn-primary btn-large" onclick="submitSurvey()">提交问卷</button>
+            </div>
+        </div>
+
+        <!-- 结果展示区域 -->
+        <div id="result-section" class="result-container" style="display:none;">
+            <div class="result-header">
+                <h2>测评结果报告</h2>
+                <p class="result-subtitle">感谢您的参与，以下是您的测评结果</p>
+            </div>
+
+            <div class="result-overview">
+                <div class="score-circle">
+                    <div class="score-number" id="total-score">0</div>
+                    <div class="score-label">综合得分</div>
+                </div>
+                <div class="level-badge" id="level-badge">良好</div>
+            </div>
+
+            <div class="result-section-box">
+                <h3>各维度得分</h3>
+                <div class="dimension-scores" id="dimension-scores"></div>
+            </div>
+
+            <div class="result-section-box">
+                <h3>认知负荷诊断</h3>
+                <div id="cognitive-load-result"></div>
+            </div>
+
+            <div class="result-section-box">
+                <h3>提升建议</h3>
+                <div id="suggestions"></div>
+            </div>
+
+            <div class="submit-area">
+                <button class="btn-secondary" onclick="logout()">返回首页</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="msg-modal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <p id="modal-msg"></p>
+            <button class="btn-primary" onclick="closeModal()">确定</button>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/user.js"></script>
+</body>
+</html>
